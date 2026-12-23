@@ -26,7 +26,9 @@ export const verifyToken: RequestHandler = async (req, _res, next) => {
 
 const requireRole = (role: string): RequestHandler => async (req, _res, next) => {
   const user = await User.findOne({ email: req.user.email }).lean();
+    console.log("AUTH:", req.method, req.originalUrl, "| email:", req.user.email, "| role:", user?.role, "| need:", role);
   if (user?.role !== role) throw new AppError(403, "Forbidden");
+  
   req.user = user;
   next();
 };
