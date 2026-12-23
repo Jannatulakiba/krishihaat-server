@@ -6,8 +6,16 @@ import cropRoutes from "./modules/crop/crop.route.js";
 import batchRoutes from "./modules/batch/batch.route.js";
 import orderRoutes from "./modules/order/order.route.js";
 import paymentRoutes from "./modules/payment/payment.route.js";
+import adminRoutes from "./modules/admin/admin.route.js";
+import operatorRoutes from "./modules/operator/operator.route.js";
+import userRoutes from "./modules/user/user.route.js";
+import aiRoutes from "./modules/ai/ai.route.js";
 
 const app = express();
+app.use("/api/admin", adminRoutes);
+app.use("/api", operatorRoutes);
+app.use("/api/user", userRoutes);
+app.use("/api/ai", aiRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use(cors({ origin: process.env.CLIENT_URL }));
