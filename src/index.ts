@@ -12,18 +12,18 @@ import userRoutes from "./modules/user/user.route.js";
 import aiRoutes from "./modules/ai/ai.route.js";
 
 const app = express();
+app.use(cors({ origin: process.env.CLIENT_URL }));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(async (_req, _res, next) => { await connectDB(); next(); });
+
+app.get("/", (_req, res) => { res.send("KrishiHaat API running"); });
 app.use("/api/admin", adminRoutes);
 app.use("/api", operatorRoutes);
 app.use("/api/user", userRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/payments", paymentRoutes);
-app.use(cors({ origin: process.env.CLIENT_URL }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-app.get("/", (_req, res) => { res.send("KrishiHaat API running"); });
-app.use(async (_req, _res, next) => { await connectDB(); next(); });
 app.use("/api/crops", cropRoutes);
 app.use("/api/batches", batchRoutes);
 app.use(errorHandler);
