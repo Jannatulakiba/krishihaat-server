@@ -4,8 +4,12 @@ import { connectDB } from "./config/db.js";
 import { errorHandler } from "./middlewares/error.js";
 import cropRoutes from "./modules/crop/crop.route.js";
 import batchRoutes from "./modules/batch/batch.route.js";
+import orderRoutes from "./modules/order/order.route.js";
+import paymentRoutes from "./modules/payment/payment.route.js";
 
 const app = express();
+app.use("/api/orders", orderRoutes);
+app.use("/api/payments", paymentRoutes);
 app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
