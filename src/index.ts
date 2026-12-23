@@ -1,0 +1,20 @@
+import express from "express";
+import cors from "cors";
+import { connectDB } from "./config/db.js";
+import { errorHandler } from "./middlewares/error.js";
+import cropRoutes from "./modules/crop/crop.route.js";
+import batchRoutes from "./modules/batch/batch.route.js";
+
+const app = express();
+app.use(cors({ origin: process.env.CLIENT_URL }));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.get("/", (_req, res) => { res.send("KrishiHaat API running"); });
+app.use(async (_req, _res, next) => { await connectDB(); next(); });
+app.use("/api/crops", cropRoutes);
+app.use("/api/batches", batchRoutes);
+app.use(errorHandler);
+
+if (!process.env.VERCEL) app.listen(process.env.PORT || 5000, () => console.log("Server ready"));
+export default app;
