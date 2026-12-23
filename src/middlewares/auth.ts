@@ -2,7 +2,7 @@ import type { RequestHandler } from "express";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { User } from "../modules/user/user.model.js";
 import { AppError } from "../utils/AppError.js";
-
+import mongoose from "mongoose";
 declare global {
   namespace Express { interface Request { user?: any } }
 }
@@ -25,10 +25,11 @@ export const verifyToken: RequestHandler = async (req, _res, next) => {
 };
 
 const requireRole = (role: string): RequestHandler => async (req, _res, next) => {
-  const user = await User.findOne({ email: req.user.email }).lean();
-    console.log("AUTH:", req.method, req.originalUrl, "| email:", req.user.email, "| role:", user?.role, "| need:", role);
-  if (user?.role !== role) throw new AppError(403, "Forbidden");
-  
+  const email = req.user.email;
+  const user = await User.findOne({ email }).lean();
+  if (user?.role !== role)
+    throw new AppError(403,
+      `Forbidden | db=${mongoose.connection.name} | email=${email} | role=${user?.role} | need=${role}`);
   req.user = user;
   next();
 };
