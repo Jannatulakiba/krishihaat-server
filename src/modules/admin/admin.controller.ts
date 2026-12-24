@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import * as service from "./admin.service.js";
 
-export const stats = async (_req: Request, res: Response) => { res.json(await service.stats()); };
+export const stats = async (req: Request, res: Response) => { res.json(await service.stats(req.query.range)); };
 export const users = async (req: Request, res: Response) => { res.json(await service.users(req.query)); };
 export const verify = async (req: Request, res: Response) => {
   res.json(await service.verify(String(req.params.id), req.body.isVerified === true));

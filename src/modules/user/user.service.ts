@@ -1,8 +1,11 @@
 import { Order } from "../order/order.model.js";
 import { Payment } from "../payment/payment.model.js";
+import { parseDateRange } from "../../utils/dateRange.js";
 
-export async function stats(email: string) {
-  const orderMatch = { buyerEmail: email };
+export async function stats(email: string, rangeParam?: unknown) {
+  const { range, createdAtMatch } = parseDateRange(rangeParam);
+  const orderMatch = { buyerEmail: email, ...createdAtMatch };
+  const paymentMatch = { buyerEmail: email, status: "VALID", ...createdAtMatch };
 
   const [orderStats, spent] = await Promise.all([
     Order.aggregate([
@@ -28,7 +31,7 @@ export async function stats(email: string) {
       },
     ]),
     Payment.aggregate([
-      { $match: { buyerEmail: email, status: "VALID" } },
+      { $match: paymentMatch },
       { $group: { _id: null, total: { $sum: "$amount" } } },
     ]),
   ]);
@@ -38,6 +41,7 @@ export async function stats(email: string) {
   const totalOrders = ordersByStatus.reduce((sum, row) => sum + row.count, 0);
 
   return {
+    range,
     totalOrders,
     activeOrders: summary?.active ?? 0,
     totalKg: summary?.kg ?? 0,
