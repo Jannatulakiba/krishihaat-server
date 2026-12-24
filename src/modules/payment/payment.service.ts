@@ -49,11 +49,19 @@ export async function success(body: any) {
 }
 
 export async function unsuccessful(body: any, status: "FAILED" | "CANCELLED") {
-  const order = await Order.findOneAndUpdate(
-    { tranId: String(body.tran_id), status: "pending", paymentStatus: "unpaid" },
+  const page = status === "FAILED" ? "fail" : "cancel";
+  const order = await Order.findOne({ tranId: String(body.tran_id) });
+  if (!order) return failPage(page);
+  if (order.status !== "pending" || order.paymentStatus !== "unpaid")
+    return failPage(page, order.batchId);
+  if (body.amount !== undefined && Number(body.amount) !== order.totalAmount)
+    return failPage(page, order.batchId);
+
+  const updated = await Order.findOneAndUpdate(
+    { _id: order._id, status: "pending", paymentStatus: "unpaid" },
     { status: "failed" }, { returnDocument: "after" });
-  if (order) await Payment.create({ ...record(order), status });
-  return failPage(status === "FAILED" ? "fail" : "cancel", order?.batchId);
+  if (updated) await Payment.create({ ...record(updated), status });
+  return failPage(page, updated?.batchId ?? order.batchId);
 }
 
 export function mine(email: string, q: any) {
