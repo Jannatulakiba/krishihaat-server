@@ -26,6 +26,7 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/crops", cropRoutes);
 app.use("/api/batches", batchRoutes);
+app.use((_req, res) => res.status(404).json({ message: "Not found" }));
 app.use(errorHandler);
 
 if (!process.env.VERCEL) app.listen(process.env.PORT || 5000, () => console.log("Server ready"));
