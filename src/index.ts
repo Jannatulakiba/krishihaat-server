@@ -12,7 +12,16 @@ import userRoutes from "./modules/user/user.route.js";
 import aiRoutes from "./modules/ai/ai.route.js";
 
 const app = express();
-app.use(cors({ origin: process.env.CLIENT_URL }));
+
+const allowedOrigins = [
+    process.env.CLIENT_URL,
+    "http://localhost:3000",
+    "https://krishihaat-client-rouge.vercel.app",
+]
+    .filter((origin): origin is string => Boolean(origin))
+    .map((origin) => origin.trim().replace(/\/+$/, ""));
+
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(async (_req, _res, next) => { await connectDB(); next(); });
