@@ -10,3 +10,6 @@ export const mine = async (req: Request, res: Response) => {
 export const byTran = async (req: Request, res: Response) => {
   res.json(await service.byTran(String(req.params.tranId), req.user.email));
 };
+export const changeStatus = async (req: Request, res: Response) => {
+  res.json(await service.changeStatus(String(req.params.id), req.body.status, req.user));
+};

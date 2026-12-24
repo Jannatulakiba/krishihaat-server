@@ -62,3 +62,19 @@ export async function byTran(tranId: string, email: string) {
   if (!order) throw new AppError(404, "Order not found");
   return order;
 }
+
+const UPDATE_STATUSES = ["confirmed", "dispatched", "delivered", "cancelled"] as const;
+type UpdateStatus = (typeof UPDATE_STATUSES)[number];
+
+export async function changeStatus(id: string, status: string, user: any) {
+  if (!(UPDATE_STATUSES as readonly string[]).includes(status)) throw new AppError(400, "Invalid status");
+  const order = await Order.findById(id);
+  if (!order) throw new AppError(404, "Order not found");
+  if (user.role !== "admin") {
+    const batch = await Batch.findById(order.batchId);
+    if (batch?.operatorEmail !== user.email) throw new AppError(403, "Forbidden");
+  }
+  order.status = status as UpdateStatus;
+  await order.save();
+  return order;
+}

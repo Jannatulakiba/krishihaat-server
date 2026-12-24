@@ -2,7 +2,6 @@ import type { RequestHandler } from "express";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { User } from "../modules/user/user.model.js";
 import { AppError } from "../utils/AppError.js";
-import mongoose from "mongoose";
 declare global {
   namespace Express { interface Request { user?: any } }
 }
@@ -24,12 +23,12 @@ export const verifyToken: RequestHandler = async (req, _res, next) => {
   next();
 };
 
-const requireRole = (role: string): RequestHandler => async (req, _res, next) => {
+const requireRole = (role: string | string[]): RequestHandler => async (req, _res, next) => {
   const email = req.user.email;
   const user = await User.findOne({ email }).lean();
-  if (user?.role !== role)
-    throw new AppError(403,
-      `Forbidden | db=${mongoose.connection.name} | email=${email} | role=${user?.role} | need=${role}`);
+  const roles = Array.isArray(role) ? role : [role];
+  if (!user || !user.role || !roles.includes(user.role))
+    throw new AppError(403, "Forbidden");
   req.user = user;
   next();
 };
@@ -37,6 +36,7 @@ const requireRole = (role: string): RequestHandler => async (req, _res, next) =>
 export const verifyUser = requireRole("user");
 export const verifyOperator = requireRole("operator");
 export const verifyAdmin = requireRole("admin");
+export const verifyStaff = requireRole(["operator", "admin"]);
 
 export const verifiedOnly: RequestHandler = (req, _res, next) => {
   if (!req.user.isVerified) throw new AppError(403, "Your account is not verified yet");
