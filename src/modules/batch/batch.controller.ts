@@ -8,7 +8,7 @@ export const getOne = async (req: Request, res: Response) => {
   res.json(await service.getOne(String(req.params.id)));
 };
 export const mine = async (req: Request, res: Response) => {
-  res.json(await service.mine(req.user.email));
+  res.json(await service.mine(req.user.email, req.query));
 };
 export const create = async (req: Request, res: Response) => {
   res.status(201).json(await service.create(req.body, req.user));

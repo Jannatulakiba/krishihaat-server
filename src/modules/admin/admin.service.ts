@@ -2,6 +2,8 @@ import { User } from "../user/user.model.js";
 import { Batch } from "../batch/batch.model.js";
 import { Payment } from "../payment/payment.model.js";
 import { AppError } from "../../utils/AppError.js";
+import { pageParams, paginate } from "../../utils/paginate.js";
+import { searchRegex } from "../../utils/search.js";
 
 export async function stats() {
   const [users, batches, revenue, chart] = await Promise.all([
@@ -29,8 +31,15 @@ export async function stats() {
   };
 }
 
-export const users = (role?: string) =>
-  User.find(role ? { role: String(role) } : {}).sort({ createdAt: -1 });
+export function users(q: any) {
+  const filter: any = {};
+  if (q.role) filter.role = String(q.role);
+  if (q.search) {
+    const re = searchRegex(q.search);
+    filter.$or = [{ name: re }, { email: re }];
+  }
+  return paginate(User.find(filter), pageParams(q));
+}
 
 export async function verify(id: string, isVerified: boolean) {
   const user = await User.findOneAndUpdate(
@@ -39,13 +48,22 @@ export async function verify(id: string, isVerified: boolean) {
   return user;
 }
 
-export const batches = (status?: string) =>
-  Batch.find(status ? { status: String(status) as any } : {}).sort({ createdAt: -1 });
+export function batches(q: any) {
+  const filter: any = {};
+  if (q.status) filter.status = String(q.status);
+  if (q.search) {
+    const re = searchRegex(q.search);
+    filter.$or = [{ title: re }, { cropName: re }, { district: re }];
+  }
+  return paginate(Batch.find(filter), pageParams(q));
+}
 
-export async function payments(status?: string) {
+export async function payments(q: any) {
+  const filter: any = {};
+  if (q.status) filter.status = String(q.status);
   const [list, revenue] = await Promise.all([
-    Payment.find(status ? { status: String(status) as any } : {}).sort({ createdAt: -1 }),
+    paginate(Payment.find(filter), pageParams(q)),
     Payment.aggregate([{ $match: { status: "VALID" } }, { $group: { _id: null, total: { $sum: "$amount" } } }]),
   ]);
-  return { payments: list, totalRevenue: revenue[0]?.total ?? 0 };
+  return { ...list, totalRevenue: revenue[0]?.total ?? 0 };
 }

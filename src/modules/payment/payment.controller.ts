@@ -13,5 +13,5 @@ export const cancel = async (req: Request, res: Response) => {
   go(res, await service.unsuccessful(req.body, "CANCELLED"));
 };
 export const mine = async (req: Request, res: Response) => {
-  res.json(await service.mine(req.user.email));
+  res.json(await service.mine(req.user.email, req.query));
 };

@@ -3,6 +3,7 @@ import { Payment } from "./payment.model.js";
 import { gateway } from "./gateway.js";
 import { Order } from "../order/order.model.js";
 import { Batch } from "../batch/batch.model.js";
+import { pageParams, paginate } from "../../utils/paginate.js";
 
 const record = (order: any) => ({
   orderId: order._id, batchId: order.batchId, tranId: order.tranId, amount: order.totalAmount,
@@ -55,4 +56,6 @@ export async function unsuccessful(body: any, status: "FAILED" | "CANCELLED") {
   return failPage(status === "FAILED" ? "fail" : "cancel", order?.batchId);
 }
 
-export const mine = (email: string) => Payment.find({ buyerEmail: email }).sort({ createdAt: -1 });
+export function mine(email: string, q: any) {
+  return paginate(Payment.find({ buyerEmail: email }), pageParams(q));
+}

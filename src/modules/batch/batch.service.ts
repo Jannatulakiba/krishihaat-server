@@ -2,6 +2,7 @@ import { Batch } from "./batch.model.js";
 import { Crop } from "../crop/crop.model.js";
 import { Order } from "../order/order.model.js";
 import { AppError } from "../../utils/AppError.js";
+import { pageParams, paginate } from "../../utils/paginate.js";
 
 const FIELDS = ["title", "description", "image", "district", "harvestDate",
   "totalKg", "pricePerKg", "minOrderKg", "deliveryCharge"];
@@ -46,7 +47,9 @@ export async function getOne(id: string) {
   return batch;
 }
 
-export const mine = (email: string) => Batch.find({ operatorEmail: email }).sort({ createdAt: -1 });
+export function mine(email: string, q: any) {
+  return paginate(Batch.find({ operatorEmail: email }), pageParams(q));
+}
 
 export async function create(body: any, user: any) {
   const crop = await Crop.findOne({ _id: body.cropId, isActive: true });

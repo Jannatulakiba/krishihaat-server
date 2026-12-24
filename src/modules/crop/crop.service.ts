@@ -1,9 +1,16 @@
 import { Crop } from "./crop.model.js";
 import { Batch } from "../batch/batch.model.js";
 import { AppError } from "../../utils/AppError.js";
+import { pageParams, paginate } from "../../utils/paginate.js";
+import { searchRegex } from "../../utils/search.js";
 
-export const list = (activeOnly: boolean) =>
-  Crop.find(activeOnly ? { isActive: true } : {}).sort({ name: 1 });
+export function list(q: any) {
+  const filter: any = {};
+  if (q.active === "true") filter.isActive = true;
+  if (q.search) filter.name = searchRegex(q.search);
+  const sort = String(q.sort) === "newest" ? { createdAt: -1 } : { name: 1 };
+  return paginate(Crop.find(filter), pageParams(q), sort);
+}
 export const create = (data: object) => Crop.create(data);
 
 export async function update(id: string, data: object) {

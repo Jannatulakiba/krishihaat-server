@@ -3,6 +3,7 @@ import { Order } from "./order.model.js";
 import { Batch } from "../batch/batch.model.js";
 import { gateway } from "../payment/gateway.js";
 import { AppError } from "../../utils/AppError.js";
+import { pageParams, paginate } from "../../utils/paginate.js";
 
 export async function create(body: any, user: any) {
   const batch = await Batch.findById(body.batchId);
@@ -50,8 +51,11 @@ export async function create(body: any, user: any) {
   return { url: response.GatewayPageURL as string };
 }
 
-export const mine = (email: string, status?: string) =>
-  Order.find({ buyerEmail: email, ...(status ? { status: String(status) as any } : {}) }).sort({ createdAt: -1 });
+export function mine(email: string, q: any) {
+  const filter: any = { buyerEmail: email };
+  if (q.status) filter.status = String(q.status);
+  return paginate(Order.find(filter), pageParams(q));
+}
 
 export async function byTran(tranId: string, email: string) {
   const order = await Order.findOne({ tranId, buyerEmail: email });

@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import * as service from "./crop.service.js";
 
 export const list = async (req: Request, res: Response) => {
-  res.json(await service.list(req.query.active === "true"));
+  res.json(await service.list(req.query));
 };
 export const create = async (req: Request, res: Response) => {
   res.status(201).json(await service.create(req.body));
