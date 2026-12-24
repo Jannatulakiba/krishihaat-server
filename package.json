@@ -13,17 +13,17 @@
   "type": "module",
   "dependencies": {
     "@google/genai": "^3.12.0",
+    "@types/node": "^24.19.5",
     "cors": "^2.8.6",
     "express": "^5.3.0",
     "jose": "^6.3.1",
     "mongoose": "^9.13.6",
-    "sslcommerz-lts": "^1.2.0"
+    "sslcommerz-lts": "^1.2.0",
+    "typescript": "~5.9"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
-    "@types/node": "^26.6.12",
-    "tsx": "^4.23.16",
-    "typescript": "^7.1.2"
+    "tsx": "^4.23.16"
   }
 }
