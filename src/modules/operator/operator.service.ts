@@ -4,7 +4,7 @@ import { Payment } from "../payment/payment.model.js";
 import { AppError } from "../../utils/AppError.js";
 
 export async function stats(email: string) {
-  const [batch, revenue] = await Promise.all([
+  const [batch, revenue, byStatus] = await Promise.all([
     Batch.aggregate([{ $match: { operatorEmail: email } }, { $group: {
       _id: null, total: { $sum: 1 },
       open: { $sum: { $cond: [{ $eq: ["$status", "open"] }, 1, 0] } },
@@ -12,10 +12,17 @@ export async function stats(email: string) {
     } }]),
     Payment.aggregate([{ $match: { operatorEmail: email, status: "VALID" } },
       { $group: { _id: null, total: { $sum: "$amount" } } }]),
+    Batch.aggregate([
+      { $match: { operatorEmail: email } },
+      { $group: { _id: "$status", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+      { $project: { _id: 0, status: "$_id", count: 1 } },
+    ]),
   ]);
   return {
     totalBatches: batch[0]?.total ?? 0, openBatches: batch[0]?.open ?? 0,
     totalKgSold: batch[0]?.sold ?? 0, totalRevenue: revenue[0]?.total ?? 0,
+    batchesByStatus: byStatus,
   };
 }
 

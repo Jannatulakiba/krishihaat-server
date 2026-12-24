@@ -11,7 +11,7 @@ const UPDATE_STATUSES = ["confirmed", "dispatched", "delivered", "cancelled"] as
 type UpdateStatus = (typeof UPDATE_STATUSES)[number];
 
 export async function stats() {
-  const [users, batches, revenue, chart] = await Promise.all([
+  const [users, batches, revenue, chart, orders] = await Promise.all([
     User.aggregate([{ $group: { _id: "$role", count: { $sum: 1 },
       waiting: { $sum: { $cond: [{ $eq: ["$isVerified", true] }, 0, 1] } } } }]),
     Batch.countDocuments(),
@@ -24,6 +24,11 @@ export async function stats() {
       { $project: { _id: 0, category: "$_id", revenue: 1 } },
       { $sort: { revenue: -1 } },
     ]),
+    Order.aggregate([
+      { $group: { _id: "$status", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+      { $project: { _id: 0, status: "$_id", count: 1 } },
+    ]),
   ]);
   const operators = users.find((u) => u._id === "operator");
   return {
@@ -33,6 +38,7 @@ export async function stats() {
     totalBatches: batches,
     totalRevenue: revenue[0]?.total ?? 0,
     revenueByCategory: chart,
+    ordersByStatus: orders,
   };
 }
 
