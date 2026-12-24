@@ -3,6 +3,7 @@ import { Crop } from "../crop/crop.model.js";
 import { Order } from "../order/order.model.js";
 import { AppError } from "../../utils/AppError.js";
 import { pageParams, paginate } from "../../utils/paginate.js";
+import { searchRegex } from "../../utils/search.js";
 
 const FIELDS = ["title", "description", "image", "district", "harvestDate",
   "totalKg", "pricePerKg", "minOrderKg", "deliveryCharge"];
@@ -17,17 +18,33 @@ function check(data: any) {
       throw new AppError(400, `${k} must be a positive number`);
 }
 
+const price = (value: unknown, name: string) => {
+  if (value === undefined) return undefined;
+  const n = Number(value);
+  if (!Number.isFinite(n)) throw new AppError(400, `${name} must be a number`);
+  return n;
+};
+
 export async function list(q: any) {
   const page = Math.max(1, Math.floor(Number(q.page)) || 1);
   const limit = Math.min(50, Math.max(1, Math.floor(Number(q.limit)) || 9));
   const query: any = { status: "open" };
   if (q.search) {
-    const re = new RegExp(String(q.search).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-    query.$or = [{ title: re }, { cropName: re }];
+    const re = searchRegex(q.search);
+    query.$or = [{ title: re }, { cropName: re }, { district: re }];
   }
   if (q.category) query.category = String(q.category);
   if (q.district) query.district = String(q.district);
   if (q.available === "true") query.availableKg = { $gt: 0 };
+
+  const min = price(q.minPrice, "minPrice");
+  const max = price(q.maxPrice, "maxPrice");
+  if (min !== undefined || max !== undefined) {
+    const range: any = {};
+    if (min !== undefined) range.$gte = min;
+    if (max !== undefined) range.$lte = max;
+    query.pricePerKg = range;
+  }
 
   const sorts: Record<string, any> = {
     "price-asc": { pricePerKg: 1 }, "price-desc": { pricePerKg: -1 }, "harvest-asc": { harvestDate: 1 },
