@@ -11,5 +11,5 @@ router.get("/:id", c.getOne);
 router.post("/", ...operator, verifiedOnly, c.create);
 router.patch("/:id", ...operator, verifiedOnly, c.update);
 router.patch("/:id/status", ...operator, verifiedOnly, c.changeStatus);
-router.delete("/:id", ...operator, c.remove);
+router.delete("/:id", ...operator, verifiedOnly, c.remove);
 export default router;
