@@ -15,7 +15,7 @@ export async function chat(message: string) {
   try {
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
     const res = await ai.models.generateContent({
-      model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
+      model: process.env.GEMINI_MODEL || "gemini-helium",
       contents: `Open batches: ${JSON.stringify(batches)}\n\nBuyer: ${message}`,
       config: { systemInstruction: instruction },
     });
